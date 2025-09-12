@@ -49,7 +49,7 @@ public class FormulaireController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/public/list")
+    @GetMapping("/list")
     public List<Formulaire> getPublicFormulaires() {
         return repository.findByActiveTrue();
     }

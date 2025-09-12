@@ -9,7 +9,7 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
-public class Reponse {
+public class ReponseFormulaireUtilisateur {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
@@ -20,5 +20,5 @@ public class Reponse {
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "reponse_id")
-    private List<ReponseQuestion> questions;
+    private List<ReponseChaqueQuestion> reponses;
 }

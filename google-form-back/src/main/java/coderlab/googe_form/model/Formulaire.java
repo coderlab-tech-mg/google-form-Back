@@ -1,5 +1,6 @@
 package coderlab.googe_form.model;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,7 +17,7 @@ public class Formulaire {
     private String titre;
     private boolean active;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "formulaire_id")
-    private List<Question> questions;
+    @OneToMany(mappedBy = "formulaire", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JsonManagedReference
+    private List<FormulaireQuestion> questions;
 }

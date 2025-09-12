@@ -10,11 +10,11 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-public class ReponseQuestion {
+public class ReponseChaqueQuestion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     private int questionId;
-    private String reponse;
+    private String reponseUtilisateur;
 }

@@ -21,4 +21,10 @@ public class ReponseFormulaireUtilisateur {
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "reponse_id")
     private List<ReponseChaqueQuestion> reponses;
+
+    @ManyToOne
+    @JoinColumn(name = "student_id")
+    private StudentInfo student;
+
+    private Integer totalPoints;
 }

@@ -3,8 +3,10 @@ package coderlab.googe_form.controller;
 import coderlab.googe_form.dto.SubmitFormulaireRequest;
 import coderlab.googe_form.model.ReponseChaqueQuestion;
 import coderlab.googe_form.model.ReponseFormulaireUtilisateur;
+import coderlab.googe_form.model.StudentInfo;
 import coderlab.googe_form.repository.FormulaireRepository;
 import coderlab.googe_form.repository.ReponseFormulaireUtilisateurRepository;
+import coderlab.googe_form.repository.StudentInfoRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,21 +21,34 @@ public class ReponseController {
 
     private final FormulaireRepository formulaireRepository;
     private final ReponseFormulaireUtilisateurRepository reponseFormulaireUtilisateurRepository;
+    private final StudentInfoRepository studentInfoRepository;
 
     public ReponseController(FormulaireRepository formulaireRepository,
-                             ReponseFormulaireUtilisateurRepository reponseFormulaireUtilisateurRepository) {
+                             ReponseFormulaireUtilisateurRepository reponseFormulaireUtilisateurRepository,
+                             StudentInfoRepository studentInfoRepository) {
         this.formulaireRepository = formulaireRepository;
         this.reponseFormulaireUtilisateurRepository = reponseFormulaireUtilisateurRepository;
+        this.studentInfoRepository = studentInfoRepository;
     }
 
     @PostMapping("/submit")
     public ResponseEntity<Map<String, Object>> submitFormulaire(@RequestBody SubmitFormulaireRequest request) {
+        int totalNote = 0;
         var reponseFormulaire = new ReponseFormulaireUtilisateur();
-
         var formulaire = formulaireRepository.findById(request.getFormulaireId())
                 .orElseThrow(() -> new RuntimeException("Formulaire non trouvé"));
+        var student = studentInfoRepository.findByStd(request.getStudentInfos().getStd());
+
+        if (student == null) {
+            student = new StudentInfo();
+            student.setStd(request.getStudentInfos().getStd());
+            student.setNom(request.getStudentInfos().getNom());
+            student.setPrenom(request.getStudentInfos().getPrenom());
+            student = studentInfoRepository.save(student);
+        }
 
         reponseFormulaire.setFormulaire(formulaire);
+        reponseFormulaire.setStudent(student);
 
         var listeReponses = request.getReponses().stream().map(rq -> {
             ReponseChaqueQuestion rcq = new ReponseChaqueQuestion();
@@ -47,7 +62,21 @@ public class ReponseController {
             return rcq;
         }).toList();
 
+        for (ReponseChaqueQuestion rcq : listeReponses) {
+            var question = formulaire.getQuestions().stream()
+                    .filter(q -> q.getId() == rcq.getQuestionId())
+                    .findFirst()
+                    .orElse(null);
+
+            if (question != null && rcq.getReponseUtilisateur() != null) {
+                if (rcq.getReponseUtilisateur().equalsIgnoreCase(question.getReponseCorrecte())) {
+                    totalNote +=question.getNote() != null ? question.getNote() : 0;
+                }
+            }
+        }
+
         reponseFormulaire.setReponses(listeReponses);
+        reponseFormulaire.setTotalPoints(totalNote);
         reponseFormulaireUtilisateurRepository.save(reponseFormulaire);
 
         Map<String, Object> response = new HashMap<>();
@@ -58,6 +87,21 @@ public class ReponseController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/check-existing-response")
+    public ResponseEntity<Boolean> hasAlreadyAnswered(@RequestParam String std, @RequestParam int formulaireId) {
+        var student = studentInfoRepository.findByStd(std);
+        if (student == null) {
+            return ResponseEntity.ok(false);
+        }
+
+        boolean exists = reponseFormulaireUtilisateurRepository.existsByStudentIdAndFormulaireId(student.getId(), formulaireId);
+        return ResponseEntity.ok(exists);
+    }
+
+    @GetMapping("/notes/{formulaireId}")
+    public List<ReponseFormulaireUtilisateur> getNotes(@PathVariable int formulaireId) {
+        return reponseFormulaireUtilisateurRepository.findByFormulaireId(formulaireId);
+    }
 
 }
 

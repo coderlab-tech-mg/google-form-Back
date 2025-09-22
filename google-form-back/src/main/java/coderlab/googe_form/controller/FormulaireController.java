@@ -1,6 +1,7 @@
 package coderlab.googe_form.controller;
 
 import coderlab.googe_form.model.Formulaire;
+import coderlab.googe_form.model.FormulaireQuestion;
 import coderlab.googe_form.repository.FormulaireRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -53,4 +54,5 @@ public class FormulaireController {
     public List<Formulaire> getPublicFormulaires() {
         return repository.findByActiveTrue();
     }
+
 }

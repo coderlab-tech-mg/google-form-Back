@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/formulaire")
@@ -25,14 +26,14 @@ public class FormulaireController {
     }
 
     @PutMapping("/{id}/activate")
-    public Formulaire activate(@PathVariable int id) {
+    public Formulaire activate(@PathVariable UUID id) {
         Formulaire f = repository.findById(id).orElseThrow();
         f.setActive(true);
         return repository.save(f);
     }
 
     @PutMapping("/{id}/desactivate")
-    public Formulaire deactivate(@PathVariable int id) {
+    public Formulaire deactivate(@PathVariable UUID id) {
         Formulaire f = repository.findById(id).orElseThrow();
         f.setActive(false);
         return repository.save(f);
@@ -44,7 +45,7 @@ public class FormulaireController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Formulaire> getById(@PathVariable int id) {
+    public ResponseEntity<Formulaire> getById(@PathVariable UUID id) {
         return repository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());

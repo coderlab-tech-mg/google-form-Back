@@ -10,9 +10,11 @@ import coderlab.googe_form.repository.StudentInfoRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.text.Normalizer;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/reponse")
@@ -64,12 +66,14 @@ public class ReponseController {
 
         for (ReponseChaqueQuestion rcq : listeReponses) {
             var question = formulaire.getQuestions().stream()
-                    .filter(q -> q.getId() == rcq.getQuestionId())
+                    .filter(q -> q.getId().equals(rcq.getQuestionId()))
                     .findFirst()
                     .orElse(null);
 
             if (question != null && rcq.getReponseUtilisateur() != null) {
-                if (rcq.getReponseUtilisateur().equalsIgnoreCase(question.getReponseCorrecte())) {
+                var userAnswer = normalize(rcq.getReponseUtilisateur());
+                var correctEnswer = normalize(question.getReponseCorrecte());
+                if (userAnswer.equalsIgnoreCase(correctEnswer)) {
                     totalNote +=question.getNote() != null ? question.getNote() : 0;
                 }
             }
@@ -88,7 +92,7 @@ public class ReponseController {
     }
 
     @GetMapping("/check-existing-response")
-    public ResponseEntity<Boolean> hasAlreadyAnswered(@RequestParam String std, @RequestParam int formulaireId) {
+    public ResponseEntity<Boolean> hasAlreadyAnswered(@RequestParam String std, @RequestParam UUID formulaireId) {
         var student = studentInfoRepository.findByStd(std);
         if (student == null) {
             return ResponseEntity.ok(false);
@@ -99,9 +103,16 @@ public class ReponseController {
     }
 
     @GetMapping("/notes/{formulaireId}")
-    public List<ReponseFormulaireUtilisateur> getNotes(@PathVariable int formulaireId) {
+    public List<ReponseFormulaireUtilisateur> getNotes(@PathVariable UUID formulaireId) {
         return reponseFormulaireUtilisateurRepository.findByFormulaireId(formulaireId);
     }
 
+    private String normalize(String input) {
+        if (input == null) return "";
+        String result = input.trim().toLowerCase();
+        result = Normalizer.normalize(result, Normalizer.Form.NFD);
+        result = result.replaceAll("\\p{M}", "");
+        return result;
+    }
 }
 

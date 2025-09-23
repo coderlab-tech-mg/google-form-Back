@@ -5,11 +5,12 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 @Setter
 public class SubmitFormulaireRequest {
-    private int formulaireId;
+    private UUID formulaireId;
     private StudentInfo studentInfos;
     private List<ReponseQuestionRequest> reponses;
 }

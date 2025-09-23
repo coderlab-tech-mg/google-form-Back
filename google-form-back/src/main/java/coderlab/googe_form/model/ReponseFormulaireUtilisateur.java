@@ -3,16 +3,20 @@ package coderlab.googe_form.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.GenericGenerator;
 
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Getter
 @Setter
 public class ReponseFormulaireUtilisateur {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    @GeneratedValue(generator = "UUID")
+    @GenericGenerator(name = "UUID", strategy = "org.hibernate.id.UUIDGenerator")
+    @Column(name = "id", updatable = false, nullable = false)
+    private UUID id;
 
     @ManyToOne
     @JoinColumn(name = "formulaire_id")
@@ -27,4 +31,5 @@ public class ReponseFormulaireUtilisateur {
     private StudentInfo student;
 
     private Integer totalPoints;
+
 }

@@ -72,7 +72,7 @@ public class ReponseController {
 
             if (question != null && rcq.getReponseUtilisateur() != null) {
                 var userAnswer = normalize(rcq.getReponseUtilisateur());
-                var correctEnswer = normalize(question.getReponseCorrecte());
+                var correctEnswer = normalize(question.getReponsesCorrectes().toString());
                 if (userAnswer.equalsIgnoreCase(correctEnswer)) {
                     totalNote +=question.getNote() != null ? question.getNote() : 0;
                 }

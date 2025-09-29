@@ -21,8 +21,11 @@ public class FormulaireQuestion {
 
     private String type;
     private String questionText;
-    private String reponseCorrecte;
+    //private String reponseCorrecte;
     private Integer note;
+
+    @ElementCollection
+    private List<Boolean> reponsesCorrectes;
 
     @ElementCollection
     private List<String> options;

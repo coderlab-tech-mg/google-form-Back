@@ -25,7 +25,7 @@ public class FormulaireQuestion {
     private Integer note;
 
     @ElementCollection
-    private List<Boolean> reponsesCorrectes;
+    private List<String> reponsesCorrectes;
 
     @ElementCollection
     private List<String> options;

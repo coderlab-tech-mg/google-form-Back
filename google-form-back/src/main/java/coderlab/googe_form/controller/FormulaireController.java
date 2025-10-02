@@ -29,8 +29,8 @@ public class FormulaireController {
     }
 
     @PostMapping("/create")
-    public Formulaire create(@RequestBody Formulaire formulaire) {
-        return repository.save(formulaire);
+    public Formulaire create(@RequestBody Formulaire form) {
+        return repository.save(form);
     }
 
     @PutMapping("/{id}/activate")
@@ -65,42 +65,35 @@ public class FormulaireController {
     }
 
     @PostMapping("/import-csv")
-    public ResponseEntity<String> importCsv(
-            @RequestParam("file") MultipartFile file,
-            @RequestParam("formulaireId") UUID formulaireId) {
-
+    public ResponseEntity<List<FormulaireQuestion>> importCsv(@RequestParam("file") MultipartFile file) {
         if (file.isEmpty()) {
-            return ResponseEntity.badRequest().body("Fichier vide");
+            return ResponseEntity.badRequest().build();
         }
-        var formulaire = repository.findById(formulaireId)
-                .orElseThrow(() -> new RuntimeException("Formulaire non trouvé"));
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(file.getInputStream()))) {
+        List<FormulaireQuestion> questions = new ArrayList<>();
+        try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(file.getInputStream()))) {
             String line;
             boolean firstLine = true;
-            while ((line = br.readLine()) != null) {
+            while ((line = bufferedReader.readLine()) != null) {
                 if (firstLine) {
                     firstLine = false;
                     continue;
                 }
-
                 String[] columns = line.split(",");
                 String questionText = columns[0].trim();
                 int points = Integer.parseInt(columns[1].trim());
                 String type = columns[2].trim();
-
                 List<String> options = new ArrayList<>();
-                List<Boolean> reponsesCorrectes = new ArrayList<>();
+                List<String> reponsesCorrectes = new ArrayList<>();
 
                 for (int i = 3; i < columns.length; i += 2) {
                     String option = columns[i].trim();
                     if (!option.isEmpty()) {
                         options.add(option);
-
                         if (i + 1 < columns.length) {
                             boolean correct = Boolean.parseBoolean(columns[i + 1].trim());
-                            reponsesCorrectes.add(correct);
-                        } else {
-                            reponsesCorrectes.add(false);
+                            if (correct) {
+                                reponsesCorrectes.add(option);
+                            }
                         }
                     }
                 }
@@ -111,17 +104,13 @@ public class FormulaireController {
                 question.setNote(points);
                 question.setOptions(options);
                 question.setReponsesCorrectes(reponsesCorrectes);
-                question.setFormulaire(formulaire);
-
-                questionRepository.save(question);
+                questions.add(question);
             }
-            return ResponseEntity.ok("Questions importées avec succès");
+            return ResponseEntity.ok(questions);
 
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Erreur lors de l'importation du CSV");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
-
 }
